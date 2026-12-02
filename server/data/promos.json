@@ -1,0 +1,46 @@
+[
+  {
+    "code": "FLYSKY",
+    "discountType": "percentage",
+    "discountValue": 15,
+    "maxDiscount": 75,
+    "minSpend": 200,
+    "description": "15% OFF up to $75 on all flights"
+  },
+  {
+    "code": "SKYWINGS50",
+    "discountType": "flat",
+    "discountValue": 50,
+    "minSpend": 300,
+    "description": "Flat $50 OFF on international flights"
+  },
+  {
+    "code": "SMARTFLY",
+    "discountType": "flat",
+    "discountValue": 40,
+    "minSpend": 250,
+    "description": "Instant $40 savings verified via SkyWings Global"
+  },
+  {
+    "code": "STUDENT50",
+    "discountType": "flat",
+    "discountValue": 60,
+    "minSpend": 250,
+    "description": "Student Special: $60 OFF + 1 extra checked baggage allowance"
+  },
+  {
+    "code": "SENIOR40",
+    "discountType": "flat",
+    "discountValue": 45,
+    "minSpend": 200,
+    "description": "Senior Citizen Privilege: $45 OFF on any booking"
+  },
+  {
+    "code": "FIRSTFLY",
+    "discountType": "percentage",
+    "discountValue": 10,
+    "maxDiscount": 40,
+    "minSpend": 100,
+    "description": "10% OFF up to $40 for new travelers"
+  }
+]

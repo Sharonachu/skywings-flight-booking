@@ -1,0 +1,39 @@
+{% extends "flights/base.html" %}
+
+{% block title %}Confirm Delete Flight {{ flight.flight_number }} | SkyWings Staff{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto px-4 py-12 space-y-6">
+
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-600 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+        </div>
+
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 dark:text-white">Delete Flight Record?</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Are you sure you want to permanently delete scheduled flight <strong class="text-slate-900 dark:text-white">{{ flight.flight_number }}</strong>?
+            </p>
+        </div>
+
+        <div class="bg-slate-50 dark:bg-slate-800 p-4 rounded-xl text-xs space-y-1">
+            <p><strong>Airline:</strong> {{ flight.airline.name }}</p>
+            <p><strong>Route:</strong> {{ flight.origin.city }} ({{ flight.origin.code }}) &rarr; {{ flight.destination.city }} ({{ flight.destination.code }})</p>
+            <p><strong>Departure:</strong> {{ flight.departure_time|time:"H:i" }}</p>
+            <p><strong>Base Fare:</strong> ₹{{ flight.base_price }}</p>
+        </div>
+
+        <form method="post" action="" class="flex items-center justify-end space-x-3 pt-2">
+            {% csrf_token %}
+            <a href="{% url 'admin_flight_list' %}" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                Cancel
+            </a>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow transition">
+                Confirm Permanent Delete
+            </button>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

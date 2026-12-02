@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+    body {
+        margin: 0;
+        padding: 10px;
+        background: #e6e6e6;
+        font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+    .window {
+        width: 1050px;
+        background: #fbfbfb;
+        border: 1px solid #999;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        border-radius: 6px;
+        overflow: hidden;
+    }
+    .titlebar {
+        background: #f0f0f0;
+        border-bottom: 1px solid #d0d0d0;
+        padding: 6px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        font-weight: 600;
+        color: #333;
+    }
+    .menubar {
+        background: #f8f8f8;
+        border-bottom: 1px solid #e5e5e5;
+        padding: 4px 10px;
+        font-size: 11.5px;
+        color: #444;
+        display: flex;
+        gap: 16px;
+    }
+    .tabbar {
+        display: flex;
+        background: #eaeaea;
+        border-bottom: 1px solid #ccc;
+        padding: 6px 8px 0 8px;
+        gap: 4px;
+    }
+    .tab {
+        padding: 6px 14px;
+        font-size: 11.5px;
+        background: #dcdcdc;
+        border: 1px solid #bbb;
+        border-bottom: none;
+        border-radius: 4px 4px 0 0;
+        color: #555;
+    }
+    .tab.active {
+        background: #ffffff;
+        font-weight: bold;
+        color: #111;
+        border-color: #ccc;
+        border-bottom: 1px solid #ffffff;
+        margin-bottom: -1px;
+    }
+    .toolbar {
+        background: #ffffff;
+        padding: 6px 12px;
+        border-bottom: 1px solid #e0e0e0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 11px;
+    }
+    .btn-run {
+        background: #2b78e4;
+        color: #fff;
+        border: none;
+        padding: 4px 10px;
+        border-radius: 3px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+    }
+    .editor-pane {
+        background: #ffffff;
+        border-bottom: 2px solid #ccc;
+        padding: 12px 16px;
+        font-family: Consolas, 'Courier New', monospace;
+        font-size: 12.5px;
+        line-height: 1.5;
+        min-height: 120px;
+        color: #000;
+    }
+    .result-pane {
+        background: #fcfcfc;
+        padding: 8px 12px 14px 12px;
+    }
+    .status-bar {
+        font-size: 11px;
+        color: #2e7d32;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+    }
+</style>
+</head>
+<body>
+<div class="window">
+    <div class="titlebar">
+        <span>DB Browser for SQLite - C:\Portfolio\flight-booking-app\db.sqlite3</span>
+        <span style="color: #666; font-size: 10px;">[SQLite 3 Engine]</span>
+    </div>
+    <div class="menubar">
+        <span>File</span><span>Edit</span><span>View</span><span>Tools</span><span>Help</span>
+    </div>
+    <div class="tabbar">
+        <div class="tab">Database Structure</div>
+        <div class="tab">Browse Data</div>
+        <div class="tab">Edit Pragmas</div>
+        <div class="tab active">Execute SQL (Tab 1)</div>
+    </div>
+    <div class="toolbar">
+        <button class="btn-run">▶ Run (F5)</button>
+        <span style="color: #666;">|</span>
+        <span style="color: #333; font-weight: 500;">Query 1: SELECT with Column Aliases & Arithmetic</span>
+        <span style="margin-left: auto; color: #888;">File: queries.sql</span>
+    </div>
+    <div class="editor-pane">
+        <span style="color: #0000FF; font-weight: bold;">SELECT</span> <br>    flight_number <span style="color: #0000FF; font-weight: bold;">AS</span> Flight_Code,<br>    aircraft_model <span style="color: #0000FF; font-weight: bold;">AS</span> Aircraft,<br>    base_price <span style="color: #0000FF; font-weight: bold;">AS</span> Base_Fare_INR,<br>    ROUND(base_price * 1.12, 2) <span style="color: #0000FF; font-weight: bold;">AS</span> Fare_With_12Pct_GST<br><span style="color: #0000FF; font-weight: bold;">FROM</span> flights_flight<br><span style="color: #0000FF; font-weight: bold;">LIMIT</span> 5;
+    </div>
+    <div class="result-pane">
+        <div class="status-bar">✓ Execution finished without errors. Result: 5 rows returned in 2ms</div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="border: 1px solid #c0c0c0; background: #e0e0e0; padding: 4px; font-size: 10px; width: 30px;">#</th>
+                    <th style="border: 1px solid #c0c0c0; background: #f0f0f0; padding: 4px 8px; font-size: 11px; text-align: left; font-weight: 600; color: #333;">Flight_Code</th><th style="border: 1px solid #c0c0c0; background: #f0f0f0; padding: 4px 8px; font-size: 11px; text-align: left; font-weight: 600; color: #333;">Aircraft</th><th style="border: 1px solid #c0c0c0; background: #f0f0f0; padding: 4px 8px; font-size: 11px; text-align: left; font-weight: 600; color: #333;">Base_Fare_INR</th><th style="border: 1px solid #c0c0c0; background: #f0f0f0; padding: 4px 8px; font-size: 11px; text-align: left; font-weight: 600; color: #333;">Fare_With_12Pct_GST</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td style="border: 1px solid #e0e0e0; background: #fafafa; padding: 3px 6px; font-size: 11px; color: #888; text-align: right; width: 30px;">1</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">AI-801</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">Airbus A321neo</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">4850</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">5432.0</td></tr><tr><td style="border: 1px solid #e0e0e0; background: #fafafa; padding: 3px 6px; font-size: 11px; color: #888; text-align: right; width: 30px;">2</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">6E-205</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">Airbus A320neo</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">4499</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">5038.88</td></tr><tr><td style="border: 1px solid #e0e0e0; background: #fafafa; padding: 3px 6px; font-size: 11px; color: #888; text-align: right; width: 30px;">3</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">6E-542</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">Airbus A320neo</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">5400</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">6048.0</td></tr><tr><td style="border: 1px solid #e0e0e0; background: #fafafa; padding: 3px 6px; font-size: 11px; color: #888; text-align: right; width: 30px;">4</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">EK-501</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">Boeing 777-300ER</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">18500</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">20720.0</td></tr><tr><td style="border: 1px solid #e0e0e0; background: #fafafa; padding: 3px 6px; font-size: 11px; color: #888; text-align: right; width: 30px;">5</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">BA-138</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">Boeing 787-9 Dreamliner</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">42500</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">47600.0</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

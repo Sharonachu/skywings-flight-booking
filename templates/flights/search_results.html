@@ -1,0 +1,162 @@
+{% extends "flights/base.html" %}
+
+{% block title %}Flight Search Results | SkyWings{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Search Header / Query Summary -->
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+            <div class="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 mb-1">
+                <span>Flight Search Results</span>
+                <span>•</span>
+                <span>Found {{ total_results }} Available Flights</span>
+            </div>
+            <h1 class="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-3">
+                <span>{{ origin_airport.city|default:"All Origins" }} ({{ origin_airport.code|default:"ANY" }})</span>
+                <span class="text-slate-400">&rarr;</span>
+                <span>{{ destination_airport.city|default:"All Destinations" }} ({{ destination_airport.code|default:"ANY" }})</span>
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Date: <strong class="text-slate-700 dark:text-slate-300">{{ travel_date }}</strong> | Displaying fares per adult passenger (₹ INR)
+            </p>
+        </div>
+
+        <a href="{% url 'home' %}" class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5m0 0l5-5m-5 5h12"></path></svg>
+            <span>Modify Search</span>
+        </a>
+    </div>
+
+    <!-- Main Grid: Filter Sidebar + Results List -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        
+        <!-- Filter Sidebar -->
+        <aside class="space-y-6">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-6">
+                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                    <h3 class="font-bold text-sm text-slate-900 dark:text-white">Filter Flights</h3>
+                    <a href="{% url 'search_results' %}" class="text-xs font-semibold text-brand-600 hover:underline">Reset All</a>
+                </div>
+
+                <form method="get" action="{% url 'search_results' %}" class="space-y-6">
+                    <!-- Preserve existing search params -->
+                    <input type="hidden" name="origin" value="{{ origin_code }}">
+                    <input type="hidden" name="destination" value="{{ dest_code }}">
+                    <input type="hidden" name="travel_date" value="{{ travel_date }}">
+
+                    <!-- Max Price Slider -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                            Max Base Fare: <span id="price-val" class="text-brand-600">₹{{ max_price|default:30000 }}</span>
+                        </label>
+                        <input type="range" name="max_price" min="2000" max="30000" step="500" value="{{ max_price|default:30000 }}" id="price-slider" class="w-full accent-brand-600" oninput="document.getElementById('price-val').innerText = '₹' + this.value">
+                        <div class="flex justify-between text-[10px] text-slate-400">
+                            <span>₹2,000</span>
+                            <span>₹30,000</span>
+                        </div>
+                    </div>
+
+                    <!-- Airline Filter -->
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                            Airlines
+                        </label>
+                        <div class="space-y-2 max-h-48 overflow-y-auto pr-2">
+                            {% for al in airlines %}
+                                <label class="flex items-center space-x-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+                                    <input type="checkbox" name="airline_filter" value="{{ al.code }}" class="rounded text-brand-600 focus:ring-brand-500">
+                                    <span>{{ al.name }} ({{ al.code }})</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-sm transition">
+                        Apply Filters
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Flights List -->
+        <div class="lg:col-span-3 space-y-4">
+            {% if flights %}
+                {% for flight in flights %}
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        
+                        <!-- Airline & Flight Info -->
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 rounded-2xl flex items-center justify-center font-black text-white text-base shadow-sm" style="background-color: {{ flight.airline.logo_color|default:'#2563eb' }}">
+                                {{ flight.airline.code }}
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-slate-900 dark:text-white text-base">{{ flight.airline.name }}</h4>
+                                <div class="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400">
+                                    <span class="font-mono font-semibold">{{ flight.flight_number }}</span>
+                                    <span>•</span>
+                                    <span>{{ flight.aircraft_type }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Departure & Arrival Timings -->
+                        <div class="flex items-center space-x-6 sm:space-x-8">
+                            <div class="text-right">
+                                <span class="text-lg font-black text-slate-900 dark:text-white">{{ flight.departure_time|time:"H:i" }}</span>
+                                <span class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase">{{ flight.origin.code }}</span>
+                                <span class="block text-[11px] text-slate-400 truncate max-w-[90px]">{{ flight.origin.city }}</span>
+                            </div>
+
+                            <div class="flex flex-col items-center space-y-1">
+                                <span class="text-[11px] font-semibold text-slate-400">{{ flight.duration_minutes }}m</span>
+                                <div class="w-24 sm:w-32 flex items-center">
+                                    <div class="h-0.5 flex-grow bg-slate-300 dark:bg-slate-700"></div>
+                                    <svg class="w-4 h-4 text-brand-600 rotate-90 mx-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                                    <div class="h-0.5 flex-grow bg-slate-300 dark:bg-slate-700"></div>
+                                </div>
+                                <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">Non-Stop</span>
+                            </div>
+
+                            <div>
+                                <span class="text-lg font-black text-slate-900 dark:text-white">{{ flight.arrival_time|time:"H:i" }}</span>
+                                <span class="block text-xs font-bold text-slate-500 dark:text-slate-400 uppercase">{{ flight.destination.code }}</span>
+                                <span class="block text-[11px] text-slate-400 truncate max-w-[90px]">{{ flight.destination.city }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Price & Booking CTA -->
+                        <div class="flex md:flex-col items-center md:items-end justify-between border-t md:border-t-0 pt-4 md:pt-0 border-slate-100 dark:border-slate-800">
+                            <div class="text-left md:text-right">
+                                <span class="text-[11px] text-slate-400 uppercase block font-medium">Starting From</span>
+                                <span class="text-2xl font-black text-slate-900 dark:text-white">₹{{ flight.base_price }}</span>
+                                <span class="text-[10px] text-slate-500 block">per passenger</span>
+                            </div>
+                            <a href="{% url 'book_flight' flight.id %}" class="mt-2 px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-md hover:shadow-lg transition">
+                                Select & Book &rarr;
+                            </a>
+                        </div>
+
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-12 text-center space-y-4">
+                    <div class="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
+                        <svg class="w-8 h-8 rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">No Flights Found on Selected Criteria</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+                        We couldn't find scheduled flights for your selected route and filters. Try clearing origin/destination filters to view all active flights.
+                    </p>
+                    <a href="{% url 'search_results' %}" class="inline-block px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs transition">
+                        View All Available Scheduled Flights
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

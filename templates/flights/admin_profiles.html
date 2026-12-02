@@ -1,0 +1,103 @@
+{% extends "flights/base.html" %}
+{% load static %}
+
+{% block title %}Manage User Profile Images | SkyWings Staff{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-7 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-5 border border-slate-800">
+        <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Staff Identity & Media Control</span>
+            <h1 class="text-2xl sm:text-3xl font-black mt-1">User Profile Image Directory</h1>
+            <p class="text-xs text-slate-300 mt-1">
+                Upload custom avatars, assign random non-person profile images, or clear media across registered accounts.
+            </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+            <form method="post" action="{% url 'admin_profiles' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="randomize_all">
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-md transition">
+                    Shuffle Random Avatars (All)
+                </button>
+            </form>
+            <a href="/django-admin/flights/userprofile/" target="_blank" class="px-4 py-2.5 rounded-xl bg-amber-500/10 text-amber-300 border border-amber-500/30 text-xs font-bold hover:bg-amber-500/20 transition">
+                Django Admin Avatars &rarr;
+            </a>
+            <a href="{% url 'admin_dashboard' %}" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold transition">
+                &larr; Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- User Cards Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for prof in profiles %}
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-5 flex flex-col justify-between">
+                <div class="flex items-center space-x-4">
+                    {% if prof.profile_image %}
+                        <img src="{{ prof.profile_image.url }}" alt="{{ prof.user.username }}"
+                             class="w-16 h-16 rounded-full object-cover border-2 border-brand-500/30 shadow-sm flex-shrink-0">
+                    {% else %}
+                        <div class="w-16 h-16 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center text-lg font-black flex-shrink-0">
+                            {{ prof.user.username|slice:":2"|upper }}
+                        </div>
+                    {% endif %}
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-base font-bold text-slate-900 dark:text-white truncate">
+                                {% if prof.user.first_name or prof.user.last_name %}{{ prof.user.first_name }} {{ prof.user.last_name }}{% else %}{{ prof.user.username }}{% endif %}
+                            </h3>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase {% if prof.user.is_staff %}bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300{% else %}bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-300{% endif %}">
+                                {% if prof.user.is_staff %}Staff{% else %}User{% endif %}
+                            </span>
+                        </div>
+                        <p class="text-xs font-mono text-slate-500 dark:text-slate-400 truncate">@{{ prof.user.username }} &bull; {{ prof.user.email|default:"No email" }}</p>
+                        <p class="text-[11px] text-slate-400 mt-0.5">
+                            Theme: <strong class="text-slate-600 dark:text-slate-300">{% if prof.avatar_theme %}{{ prof.avatar_theme }}{% else %}None{% endif %}</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Upload Replacement Form -->
+                <form method="post" action="{% url 'admin_profiles' %}" enctype="multipart/form-data" class="space-y-3 border-t border-slate-100 dark:border-slate-800 pt-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="upload_one">
+                    <input type="hidden" name="user_id" value="{{ prof.user.id }}">
+                    <input type="file" name="profile_image" accept=".png,.jpg,.jpeg,.webp,.gif,.svg,image/*" required
+                           class="w-full text-[11px] text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-brand-50 file:text-brand-700 dark:file:bg-brand-950 dark:file:text-brand-300 border border-slate-200 dark:border-slate-700 rounded-xl p-1">
+                    <button type="submit" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-brand-600 dark:hover:bg-brand-700 text-white font-bold text-xs transition">
+                        Upload New Image
+                    </button>
+                </form>
+
+                <!-- Quick Actions -->
+                <div class="flex items-center gap-2">
+                    <form method="post" action="{% url 'admin_profiles' %}" class="flex-1">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="randomize_one">
+                        <input type="hidden" name="user_id" value="{{ prof.user.id }}">
+                        <button type="submit" class="w-full py-2 rounded-xl border border-indigo-200 dark:border-indigo-900 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 font-bold text-xs transition">
+                            Random Avatar
+                        </button>
+                    </form>
+                    {% if prof.profile_image %}
+                        <form method="post" action="{% url 'admin_profiles' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="remove_one">
+                            <input type="hidden" name="user_id" value="{{ prof.user.id }}">
+                            <button type="submit" class="px-3 py-2 rounded-xl border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-bold text-xs transition">
+                                Clear
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

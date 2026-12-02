@@ -1,0 +1,205 @@
+{% extends "flights/base.html" %}
+{% load static %}
+
+{% block title %}My Profile & Avatar | SkyWings{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">Account & Personalization</span>
+            <h1 class="text-3xl font-black text-slate-900 dark:text-white mt-0.5">Profile & Avatar Manager</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Upload a custom photo or pick from curated non-person illustrated profile images.
+            </p>
+        </div>
+        <div class="flex items-center gap-3">
+            {% if user.is_staff %}
+                <a href="{% url 'admin_profiles' %}" class="px-4 py-2.5 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold text-xs hover:bg-amber-500/20 transition">
+                    Manage All Users &rarr;
+                </a>
+            {% endif %}
+            <a href="{% url 'my_bookings' %}" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                My Trips ({{ booking_count }})
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Left Column: Current Avatar Card & Quick Actions -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm flex flex-col items-center text-center space-y-5">
+            <div class="relative">
+                {% if profile.profile_image %}
+                    <img id="avatar-live-preview" src="{{ profile.profile_image.url }}" alt="{{ user.username }} avatar"
+                         class="w-36 h-36 rounded-full object-cover border-4 border-brand-500/30 shadow-lg bg-slate-100 dark:bg-slate-800">
+                {% else %}
+                    <div id="avatar-fallback-badge" class="w-36 h-36 rounded-full bg-gradient-to-tr from-brand-600 to-indigo-600 text-white flex items-center justify-center text-4xl font-black shadow-lg border-4 border-brand-500/30">
+                        {{ user.username|slice:":2"|upper }}
+                    </div>
+                    <img id="avatar-live-preview" src="" alt="Preview" class="hidden w-36 h-36 rounded-full object-cover border-4 border-brand-500/30 shadow-lg">
+                {% endif %}
+                <span class="absolute -bottom-1 right-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shadow bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+                    {% if profile.avatar_theme %}{{ profile.avatar_theme|cut:"_"|title }}{% else %}Default{% endif %}
+                </span>
+            </div>
+
+            <div class="space-y-1">
+                <h2 class="text-lg font-black text-slate-900 dark:text-white">
+                    {% if user.first_name or user.last_name %}{{ user.first_name }} {{ user.last_name }}{% else %}{{ user.username }}{% endif %}
+                </h2>
+                <p class="text-xs font-mono text-slate-500 dark:text-slate-400">@{{ user.username }}</p>
+                {% if profile.bio %}
+                    <p class="text-xs text-slate-600 dark:text-slate-300 pt-1">{{ profile.bio }}</p>
+                {% endif %}
+                <div class="pt-2">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase {% if user.is_staff %}bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300{% else %}bg-brand-100 text-brand-700 dark:bg-brand-950 dark:text-brand-300{% endif %}">
+                        {% if user.is_staff %}Staff Administrator{% else %}Customer Traveler{% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <div class="w-full pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                <form method="post" action="{% url 'profile' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="randomize">
+                    <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-brand-600 hover:from-indigo-700 hover:to-brand-700 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        <span>Assign Random Avatar</span>
+                    </button>
+                </form>
+
+                {% if profile.profile_image %}
+                    <form method="post" action="{% url 'profile' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="remove_image">
+                        <button type="submit" class="w-full py-2 px-4 rounded-xl border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-bold text-xs transition">
+                            Remove Profile Image
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right Column: Upload Form & Preset Non-Person Gallery -->
+        <div class="lg:col-span-2 space-y-6">
+
+            <!-- Upload Custom Profile Image Form -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-5">
+                <div class="border-b border-slate-100 dark:border-slate-800 pb-3">
+                    <h3 class="text-base font-bold text-slate-900 dark:text-white">Upload Profile Image & Edit Info</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Upload any PNG, JPG, WEBP, GIF, or SVG file (max 5 MB).</p>
+                </div>
+
+                {% if user_form.errors or profile_form.errors %}
+                    <div class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-xs text-rose-700 dark:text-rose-300 space-y-1">
+                        {% for field, errors in user_form.errors.items %}
+                            <p><strong>{{ field }}:</strong> {{ errors.0 }}</p>
+                        {% endfor %}
+                        {% for field, errors in profile_form.errors.items %}
+                            <p><strong>{{ field }}:</strong> {{ errors.0 }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="post" action="{% url 'profile' %}" enctype="multipart/form-data" class="space-y-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="save_profile">
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">
+                            Choose Custom Profile Image
+                        </label>
+                        {{ profile_form.profile_image }}
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">First Name</label>
+                            {{ user_form.first_name }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Last Name</label>
+                            {{ user_form.last_name }}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Email Address</label>
+                            {{ user_form.email }}
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Profile Tagline / Bio</label>
+                            {{ profile_form.bio }}
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-2">
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-md transition">
+                            Save Changes & Upload Image
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Preset Non-Person Avatar Gallery -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">Random Non-Person Avatar Gallery</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Click any scenic, cosmic, wildlife, or aviation artwork to set it as your avatar.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {% for item in avatar_catalog %}
+                        <form method="post" action="{% url 'profile' %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="select_preset">
+                            <input type="hidden" name="preset_key" value="{{ item.key }}">
+                            <button type="submit"
+                                    class="w-full group p-2.5 rounded-2xl border text-center transition flex flex-col items-center space-y-2 {% if profile.avatar_theme == item.key %}border-brand-500 bg-brand-50/70 dark:bg-brand-950/40 ring-2 ring-brand-500/30{% else %}border-slate-200 dark:border-slate-800 hover:border-brand-400 hover:bg-slate-50 dark:hover:bg-slate-800/60{% endif %}">
+                                <img src="{% static 'flights/avatars/'|add:item.filename %}" alt="{{ item.label }}"
+                                     class="w-16 h-16 rounded-full object-cover shadow-sm group-hover:scale-105 transition-transform">
+                                <div>
+                                    <span class="block text-xs font-bold text-slate-800 dark:text-slate-200">{{ item.label }}</span>
+                                    <span class="block text-[10px] text-slate-400 uppercase font-semibold">{{ item.category }}</span>
+                                </div>
+                            </button>
+                        </form>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const fileInput = document.getElementById('id_profile_image');
+    const previewImg = document.getElementById('avatar-live-preview');
+    const fallbackBadge = document.getElementById('avatar-fallback-badge');
+
+    if (fileInput && previewImg) {
+        fileInput.addEventListener('change', function (e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+                previewImg.src = ev.target.result;
+                previewImg.classList.remove('hidden');
+                if (fallbackBadge) fallbackBadge.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+</script>
+{% endblock %}

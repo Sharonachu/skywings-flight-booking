@@ -1,0 +1,68 @@
+{% extends "flights/base.html" %}
+
+{% block title %}Sign In | SkyWings{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto px-4 py-12 space-y-6">
+
+    <div class="text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-brand-600 text-white flex items-center justify-center mx-auto shadow-md">
+            <svg class="w-6 h-6 rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+        </div>
+        <h1 class="text-2xl font-black text-slate-900 dark:text-white">Welcome Back</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Sign in to manage your flight bookings or access staff portal</p>
+    </div>
+
+    <!-- Quick Role Autofill Test Credentials -->
+    <div class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-2xl p-4 space-y-2.5">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 block">
+            Academic Evaluation 1-Click Autofill
+        </span>
+        <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="autofill('sharon', 'password123')" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs font-bold hover:bg-amber-100 transition shadow-sm text-left">
+                👤 Customer Role<br>
+                <span class="text-[10px] font-mono font-normal opacity-70">sharon / pass...</span>
+            </button>
+            <button type="button" onclick="autofill('admin', 'admin123')" class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs font-bold hover:bg-amber-100 transition shadow-sm text-left">
+                ⚡ Staff Admin Role<br>
+                <span class="text-[10px] font-mono font-normal opacity-70">admin / admin123</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Login Form -->
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm">
+        <form method="post" action="{% url 'login' %}" class="space-y-4">
+            {% csrf_token %}
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Username *</label>
+                <input type="text" id="id_username" name="username" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1.5">Password *</label>
+                <input type="password" id="id_password" name="password" required class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-brand-500 focus:outline-none">
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-md transition">
+                Sign In to Account
+            </button>
+        </form>
+
+        <div class="mt-6 text-center text-xs text-slate-500 dark:text-slate-400">
+            Don't have an account? <a href="{% url 'signup' %}" class="text-brand-600 font-bold hover:underline">Register New Traveler</a>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    function autofill(u, p) {
+        document.getElementById('id_username').value = u;
+        document.getElementById('id_password').value = p;
+    }
+</script>
+{% endblock %}

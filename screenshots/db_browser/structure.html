@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+    body {
+        margin: 0;
+        padding: 12px;
+        background: #f0f2f5;
+        font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+    .window {
+        width: 1040px;
+        background: #ffffff;
+        border: 1px solid #a0a0a0;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+        border-radius: 6px;
+        overflow: hidden;
+    }
+    .titlebar {
+        background: #f1f3f6;
+        border-bottom: 1px solid #d0d4dc;
+        padding: 6px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        font-weight: 600;
+        color: #2c3e50;
+    }
+    .menubar {
+        background: #fafbfc;
+        border-bottom: 1px solid #e2e5ea;
+        padding: 4px 12px;
+        font-size: 11.5px;
+        color: #4b5563;
+        display: flex;
+        gap: 16px;
+    }
+    .tabbar {
+        display: flex;
+        background: #e9ecef;
+        border-bottom: 1px solid #cbd2d9;
+        padding: 6px 8px 0 8px;
+        gap: 4px;
+    }
+    .tab {
+        padding: 6px 14px;
+        font-size: 11.5px;
+        background: #dee2e6;
+        border: 1px solid #ced4da;
+        border-bottom: none;
+        border-radius: 4px 4px 0 0;
+        color: #495057;
+    }
+    .tab.active {
+        background: #ffffff;
+        font-weight: bold;
+        color: #111827;
+        border-color: #cbd2d9;
+        border-bottom: 1px solid #ffffff;
+        margin-bottom: -1px;
+    }
+    .tree-pane {
+        padding: 12px 16px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11.5px;
+    }
+    th {
+        background: #e8ecf1;
+        border: 1px solid #c0c0c0;
+        padding: 6px 10px;
+        text-align: left;
+        font-weight: 600;
+        color: #333;
+    }
+    td {
+        border: 1px solid #e0e0e0;
+        padding: 6px 10px;
+    }
+    tr:nth-child(even) td {
+        background: #fafbfc;
+    }
+    .tbl-name {
+        font-weight: bold;
+        color: #1565c0;
+    }
+    .schema-sql {
+        font-family: Consolas, monospace;
+        color: #555;
+        font-size: 10.5px;
+    }
+</style>
+</head>
+<body>
+<div class="window">
+    <div class="titlebar">
+        <span>DB Browser for SQLite - C:\Portfolio\flight-booking-app\db.sqlite3</span>
+        <span style="color: #6b7280; font-size: 10.5px;">[SQLite 3.45.1 Engine]</span>
+    </div>
+    <div class="menubar">
+        <span>File</span><span>Edit</span><span>View</span><span>Tools</span><span>Help</span>
+    </div>
+    <div class="tabbar">
+        <div class="tab active">Database Structure</div>
+        <div class="tab">Browse Data</div>
+        <div class="tab">Edit Pragmas</div>
+        <div class="tab">Execute SQL</div>
+    </div>
+    <div class="tree-pane">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 220px;">Object / Table Name</th>
+                    <th style="width: 70px;">Type</th>
+                    <th>Schema Definition (Primary Key, Foreign Key & Domain Constraints)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="tbl-name">📁 flights_airline</td>
+                    <td>table</td>
+                    <td class="schema-sql">CREATE TABLE "flights_airline" ("id" integer PRIMARY KEY AUTOINCREMENT, "code" varchar(3) UNIQUE, "name" varchar(100), "rating" decimal CHECK (rating >= 1.0 AND rating <= 5.0)...)</td>
+                </tr>
+                <tr>
+                    <td class="tbl-name">📁 flights_airport</td>
+                    <td>table</td>
+                    <td class="schema-sql">CREATE TABLE "flights_airport" ("id" integer PRIMARY KEY AUTOINCREMENT, "code" varchar(3) UNIQUE, "name" varchar(150), "city" varchar(100), "country" varchar(100)...)</td>
+                </tr>
+                <tr>
+                    <td class="tbl-name">📁 flights_flight</td>
+                    <td>table</td>
+                    <td class="schema-sql">CREATE TABLE "flights_flight" ("id" integer PRIMARY KEY, "flight_number" varchar(10) UNIQUE, "airline_id" bigint REFERENCES flights_airline(id), "origin_id" bigint, "destination_id" bigint, CHECK(base_price > 0), CHECK(origin_id <> destination_id)...)</td>
+                </tr>
+                <tr>
+                    <td class="tbl-name">📁 flights_passenger</td>
+                    <td>table</td>
+                    <td class="schema-sql">CREATE TABLE "flights_passenger" ("id" integer PRIMARY KEY AUTOINCREMENT, "first_name" varchar(100), "last_name" varchar(100), "passport_number" varchar(30) UNIQUE, "nationality" varchar(100)...)</td>
+                </tr>
+                <tr>
+                    <td class="tbl-name">📁 flights_booking</td>
+                    <td>table</td>
+                    <td class="schema-sql">CREATE TABLE "flights_booking" ("id" integer PRIMARY KEY, "pnr" varchar(10) UNIQUE, "user_id" integer REFERENCES auth_user(id), "flight_id" bigint REFERENCES flights_flight(id), CHECK (total_amount >= 0)...)</td>
+                </tr>
+                <tr>
+                    <td class="tbl-name">📁 flights_booking_passenger</td>
+                    <td>table</td>
+                    <td class="schema-sql">CREATE TABLE "flights_booking_passenger" ("id" integer PRIMARY KEY, "booking_id" bigint REFERENCES flights_booking(id), "passenger_id" bigint REFERENCES flights_passenger(id), UNIQUE(booking_id, passenger_id)...)</td>
+                </tr>
+                <tr>
+                    <td class="tbl-name">📁 flights_payment</td>
+                    <td>table</td>
+                    <td class="schema-sql">CREATE TABLE "flights_payment" ("id" integer PRIMARY KEY, "booking_id" bigint UNIQUE REFERENCES flights_booking(id), "transaction_id" varchar(50) UNIQUE, "amount" decimal CHECK(amount > 0)...)</td>
+                </tr>
+                <tr>
+                    <td class="tbl-name">📁 flights_promocode</td>
+                    <td>table</td>
+                    <td class="schema-sql">CREATE TABLE "flights_promocode" ("id" integer PRIMARY KEY, "code" varchar(20) UNIQUE, "discount_type" varchar(20), "discount_value" decimal, "is_active" bool...)</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

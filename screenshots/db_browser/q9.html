@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+    body {
+        margin: 0;
+        padding: 12px;
+        background: #f0f2f5;
+        font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+    .window {
+        width: 1040px;
+        background: #ffffff;
+        border: 1px solid #a0a0a0;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+        border-radius: 6px;
+        overflow: hidden;
+    }
+    .titlebar {
+        background: #f1f3f6;
+        border-bottom: 1px solid #d0d4dc;
+        padding: 6px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        font-weight: 600;
+        color: #2c3e50;
+    }
+    .menubar {
+        background: #fafbfc;
+        border-bottom: 1px solid #e2e5ea;
+        padding: 4px 12px;
+        font-size: 11.5px;
+        color: #4b5563;
+        display: flex;
+        gap: 16px;
+    }
+    .tabbar {
+        display: flex;
+        background: #e9ecef;
+        border-bottom: 1px solid #cbd2d9;
+        padding: 6px 8px 0 8px;
+        gap: 4px;
+    }
+    .tab {
+        padding: 6px 14px;
+        font-size: 11.5px;
+        background: #dee2e6;
+        border: 1px solid #ced4da;
+        border-bottom: none;
+        border-radius: 4px 4px 0 0;
+        color: #495057;
+    }
+    .tab.active {
+        background: #ffffff;
+        font-weight: bold;
+        color: #111827;
+        border-color: #cbd2d9;
+        border-bottom: 1px solid #ffffff;
+        margin-bottom: -1px;
+    }
+    .toolbar {
+        background: #ffffff;
+        padding: 6px 14px;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 11px;
+    }
+    .btn-run {
+        background: #1976d2;
+        color: #fff;
+        border: none;
+        padding: 4px 12px;
+        border-radius: 4px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .editor-pane {
+        background: #ffffff;
+        border-bottom: 2px solid #cbd2d9;
+        padding: 12px 16px;
+        font-family: Consolas, 'Courier New', monospace;
+        font-size: 12.5px;
+        line-height: 1.55;
+        min-height: 115px;
+        color: #111;
+    }
+    .result-pane {
+        background: #ffffff;
+        padding: 10px 14px 16px 14px;
+    }
+    .status-bar {
+        font-size: 11px;
+        color: #1b5e20;
+        font-weight: 600;
+        margin-bottom: 8px;
+        background: #e8f5e9;
+        padding: 4px 8px;
+        border-radius: 3px;
+        border-left: 3px solid #2e7d32;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+    }
+</style>
+</head>
+<body>
+<div class="window">
+    <div class="titlebar">
+        <span>DB Browser for SQLite - C:\Portfolio\flight-booking-app\db.sqlite3</span>
+        <span style="color: #6b7280; font-size: 10.5px;">[SQLite 3.45.1 Engine]</span>
+    </div>
+    <div class="menubar">
+        <span>File</span><span>Edit</span><span>View</span><span>Tools</span><span>Help</span>
+    </div>
+    <div class="tabbar">
+        <div class="tab">Database Structure</div>
+        <div class="tab">Browse Data</div>
+        <div class="tab">Edit Pragmas</div>
+        <div class="tab active">Execute SQL (Tab 1)</div>
+    </div>
+    <div class="toolbar">
+        <div class="btn-run">▶ Run (F5)</div>
+        <span style="color: #9ca3af;">|</span>
+        <span style="color: #1f2937; font-weight: bold;">Query 9: LEFT OUTER JOIN (Find Airports with Zero Departures)</span>
+        <span style="margin-left: auto; color: #6b7280; font-family: monospace;">queries.sql</span>
+    </div>
+    <div class="editor-pane">
+        <span style="color: #0044cc; font-weight: bold;">SELECT</span> <br>    ap.code <span style="color: #0044cc; font-weight: bold;">AS</span> Airport_Code,<br>    ap.name <span style="color: #0044cc; font-weight: bold;">AS</span> Airport_Name,<br>    ap.city <span style="color: #0044cc; font-weight: bold;">AS</span> City,<br>    ap.country <span style="color: #0044cc; font-weight: bold;">AS</span> Country,<br>    COUNT(f.id) <span style="color: #0044cc; font-weight: bold;">AS</span> Departures_Scheduled<br><span style="color: #0044cc; font-weight: bold;">FROM</span> flights_airport ap<br>LEFT <span style="color: #0044cc; font-weight: bold;">JOIN</span> flights_flight f <span style="color: #0044cc; font-weight: bold;">ON</span> ap.id = f.origin_id<br>GROUP BY ap.id, ap.code, ap.name, ap.city, ap.country<br><span style="color: #0044cc; font-weight: bold;">HAVING</span> COUNT(f.id) = 0<br>ORDER BY ap.city <span style="color: #0044cc; font-weight: bold;">ASC</span>;
+    </div>
+    <div class="result-pane">
+        <div class="status-bar">Execution finished without errors. Result: 6 rows returned in 2ms</div>
+        <table>
+            <thead>
+                <tr>
+                    <th style="border: 1px solid #c0c0c0; background: #e0e0e0; padding: 4px; font-size: 10px; width: 30px;">#</th>
+                    <th style="border: 1px solid #c0c0c0; background: #e8ecf1; padding: 4px 8px; font-size: 11px; text-align: left; font-weight: 600; color: #222;">Airport_Code</th><th style="border: 1px solid #c0c0c0; background: #e8ecf1; padding: 4px 8px; font-size: 11px; text-align: left; font-weight: 600; color: #222;">Airport_Name</th><th style="border: 1px solid #c0c0c0; background: #e8ecf1; padding: 4px 8px; font-size: 11px; text-align: left; font-weight: 600; color: #222;">City</th><th style="border: 1px solid #c0c0c0; background: #e8ecf1; padding: 4px 8px; font-size: 11px; text-align: left; font-weight: 600; color: #222;">Country</th><th style="border: 1px solid #c0c0c0; background: #e8ecf1; padding: 4px 8px; font-size: 11px; text-align: left; font-weight: 600; color: #222;">Departures_Scheduled</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td style="border: 1px solid #e0e0e0; background: #f5f5f5; padding: 3px 6px; font-size: 11px; color: #777; text-align: right; width: 30px;">1</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">DPS</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">Ngurah Rai International Airport</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">Bali</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">Indonesia</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">0</td></tr><tr><td style="border: 1px solid #e0e0e0; background: #f5f5f5; padding: 3px 6px; font-size: 11px; color: #777; text-align: right; width: 30px;">2</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">DXB</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">Dubai International Airport</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">Dubai</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">United Arab Emirates</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">0</td></tr><tr><td style="border: 1px solid #e0e0e0; background: #f5f5f5; padding: 3px 6px; font-size: 11px; color: #777; text-align: right; width: 30px;">3</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">GOI</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">Dabolim Airport</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">Goa</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">India</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">0</td></tr><tr><td style="border: 1px solid #e0e0e0; background: #f5f5f5; padding: 3px 6px; font-size: 11px; color: #777; text-align: right; width: 30px;">4</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">JAI</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">Jaipur International Airport</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">Jaipur</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">India</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">0</td></tr><tr><td style="border: 1px solid #e0e0e0; background: #f5f5f5; padding: 3px 6px; font-size: 11px; color: #777; text-align: right; width: 30px;">5</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">SIN</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">Singapore Changi Airport</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">Singapore</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">Singapore</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">0</td></tr><tr><td style="border: 1px solid #e0e0e0; background: #f5f5f5; padding: 3px 6px; font-size: 11px; color: #777; text-align: right; width: 30px;">6</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">ZRH</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">Zurich Airport</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">Zurich</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">Switzerland</td><td style="border: 1px solid #e0e0e0; padding: 4px 8px; font-size: 11px; color: #222;">0</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

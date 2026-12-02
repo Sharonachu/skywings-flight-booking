@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+    body {
+        margin: 0;
+        padding: 40px;
+        background-color: #ffffff;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    .diagram-container {
+        position: relative;
+        width: 1100px;
+        height: 1450px;
+        margin: 0 auto;
+    }
+    .entity {
+        position: absolute;
+        border: 1px solid #777;
+        background: #fff;
+        border-radius: 2px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+        font-size: 12px;
+        box-sizing: border-box;
+    }
+    .entity-header {
+        background-color: #4a5568;
+        color: #ffffff;
+        font-weight: bold;
+        text-align: center;
+        padding: 6px 10px;
+        letter-spacing: 1px;
+        font-size: 13px;
+        text-transform: uppercase;
+        border-bottom: 1px solid #777;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    td {
+        padding: 4px 8px;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 11.5px;
+    }
+    tr:nth-child(even) td {
+        background-color: #f7fafc;
+    }
+    .type {
+        color: #718096;
+        font-style: italic;
+        width: 65px;
+    }
+    .name {
+        font-weight: 500;
+        color: #2d3748;
+    }
+    .key {
+        color: #e53e3e;
+        font-weight: bold;
+        text-align: right;
+        font-size: 10.5px;
+        width: 45px;
+    }
+    .rel-svg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+    .line {
+        stroke: #4a5568;
+        stroke-width: 1.8;
+        fill: none;
+    }
+    .rel-text {
+        font-size: 11px;
+        font-weight: bold;
+        fill: #2d3748;
+        background: #fff;
+    }
+</style>
+</head>
+<body>
+<div class="diagram-container">
+
+    <svg class="rel-svg">
+        <!-- AIRLINE to FLIGHT -->
+        <path d="M 230,170 L 230,230 L 450,230 L 450,290" class="line" />
+        <text x="320" y="222" class="rel-text" text-anchor="middle">operates (1:M)</text>
+
+        <!-- AIRPORT (Origin) to FLIGHT -->
+        <path d="M 680,170 L 680,230 L 530,230 L 530,290" class="line" />
+        <text x="610" y="222" class="rel-text" text-anchor="middle">departs from (1:M)</text>
+
+        <!-- AIRPORT (Destination) to FLIGHT -->
+        <path d="M 720,170 L 720,250 L 580,250 L 580,290" class="line" />
+        <text x="660" y="245" class="rel-text" text-anchor="middle">arrives at (1:M)</text>
+
+        <!-- AUTH_USER to BOOKING -->
+        <path d="M 170,520 L 170,680 L 390,680" class="line" />
+        <text x="260" y="672" class="rel-text" text-anchor="middle">places (1:M)</text>
+
+        <!-- FLIGHT to BOOKING -->
+        <path d="M 520,590 L 520,680" class="line" />
+        <text x="530" y="640" class="rel-text" text-anchor="start">scheduled for (1:M)</text>
+
+        <!-- BOOKING to BOOKING_PASSENGER -->
+        <path d="M 520,960 L 520,1030" class="line" />
+        <text x="530" y="1000" class="rel-text" text-anchor="start">includes (1:M)</text>
+
+        <!-- PASSENGER to BOOKING_PASSENGER -->
+        <path d="M 850,910 L 850,1110 L 660,1110" class="line" />
+        <text x="760" y="1102" class="rel-text" text-anchor="middle">assigned to (1:M)</text>
+
+        <!-- BOOKING to PAYMENT -->
+        <path d="M 390,820 L 280,820" class="line" />
+        <text x="335" y="812" class="rel-text" text-anchor="middle">settled by (1:1)</text>
+
+        <!-- PROMO_CODE to BOOKING -->
+        <path d="M 850,590 L 850,750 L 650,750" class="line" />
+        <text x="760" y="742" class="rel-text" text-anchor="middle">discounts (0..1:M)</text>
+    </svg>
+
+    <!-- ENTITY 1: AIRLINE -->
+    <div class="entity" style="top: 20px; left: 100px; width: 260px;">
+        <div class="entity-header">AIRLINE</div>
+        <table>
+            <tr><td class="type">int</td><td class="name">id</td><td class="key">PK</td></tr>
+            <tr><td class="type">string</td><td class="name">code</td><td class="key">UK</td></tr>
+            <tr><td class="type">string</td><td class="name">name</td><td class="key"></td></tr>
+            <tr><td class="type">string</td><td class="name">country</td><td class="key"></td></tr>
+            <tr><td class="type">string</td><td class="name">alliance</td><td class="key"></td></tr>
+            <tr><td class="type">decimal</td><td class="name">rating</td><td class="key"></td></tr>
+        </table>
+    </div>
+
+    <!-- ENTITY 2: AIRPORT -->
+    <div class="entity" style="top: 20px; left: 560px; width: 270px;">
+        <div class="entity-header">AIRPORT</div>
+        <table>
+            <tr><td class="type">int</td><td class="name">id</td><td class="key">PK</td></tr>
+            <tr><td class="type">string</td><td class="name">code</td><td class="key">UK</td></tr>
+            <tr><td class="type">string</td><td class="name">name</td><td class="key"></td></tr>
+            <tr><td class="type">string</td><td class="name">city</td><td class="key"></td></tr>
+            <tr><td class="type">string</td><td class="name">country</td><td class="key"></td></tr>
+            <tr><td class="type">string</td><td class="name">timezone</td><td class="key"></td></tr>
+        </table>
+    </div>
+
+    <!-- ENTITY 3: FLIGHT -->
+    <div class="entity" style="top: 290px; left: 390px; width: 260px;">
+        <div class="entity-header">FLIGHT</div>
+        <table>
+            <tr><td class="type">int</td><td class="name">id</td><td class="key">PK</td></tr>
+            <tr><td class="type">string</td><td class="name">flight_number</td><td class="key">UK</td></tr>
+            <tr><td class="type">int</td><td class="name">airline_id</td><td class="key">FK</td></tr>
+            <tr><td class="type">int</td><td class="name">origin_id</td><td class="key">FK</td></tr>
+            <tr><td class="type">int</td><td class="name">destination_id</td><td class="key">FK</td></tr>
+            <tr><td class="type">time</td><td class="name">departure_time</td><td class="key"></td></tr>
+            <tr><td class="type">time</td><td class="name">arrival_time</td><td class="key"></td></tr>
+            <tr><td class="type">int</td><td class="name">duration_minutes</td><td class="key"></td></tr>
+            <tr><td class="type">decimal</td><td class="name">base_price</td><td class="key"></td></tr>
+            <tr><td class="type">string</td><td class="name">aircraft_model</td><td class="key"></td></tr>
+            <tr><td class="type">int</td><td class="name">total_seats</td><td class="key"></td></tr>
+        </table>
+    </div>
+
+    <!-- ENTITY 4: AUTH_USER -->
+    <div class="entity" style="top: 320px; left: 40px; width: 250px;">
+        <div class="entity-header">AUTH_USER</div>
+        <table>
+            <tr><td class="type">int</td><td class="name">id</td><td class="key">PK</td></tr>
+            <tr><td class="type">string</td><td class="name">username</td><td class="key">UK</td></tr>
+            <tr><td class="type">string</td><td class="name">first_name</td><td class="key"></td></tr>
+            <tr><td class="type">string</td><td class="name">last_name</td><td class="key"></td></tr>
+            <tr><td class="type">string</td><td class="name">email</td><td class="key"></td></tr>
+            <tr><td class="type">bool</td><td class="name">is_staff</td><td class="key"></td></tr>
+            <tr><td class="type">datetime</td><td class="name">date_joined</td><td class="key"></td></tr>
+        </table>
+    </div>
+
+    <!-- ENTITY 5: PROMO_CODE -->
+    <div class="entity" style="top: 390px; left: 720px; width: 250px;">
+        <div class="entity-header">PROMO_CODE</div>
+        <table>
+            <tr><td class="type">int</td><td class="name">id</td><td class="key">PK</td></tr>
+            <tr><td class="type">string</td><td class="name">code</td><td class="key">UK</td></tr>
+            <tr><td class="type">string</td><td class="name">discount_type</td><td class="key"></td></tr>
+            <tr><td class="type">decimal</td><td class="name">discount_value</td><td class="key"></td></tr>
+            <tr><td class="type">decimal</td><td class="name">min_spend</td><td class="key"></td></tr>
+            <tr><td class="type">bool</td><td class="name">is_active</td><td class="key"></td></tr>
+        </table>
+    </div>
+
+    <!-- ENTITY 6: BOOKING -->
+    <div class="entity" style="top: 680px; left: 390px; width: 260px;">
+        <div class="entity-header">BOOKING</div>
+        <table>
+            <tr><td class="type">int</td><td class="name">id</td><td class="key">PK</td></tr>
+            <tr><td class="type">string</td><td class="name">pnr</td><td class="key">UK</td></tr>
+            <tr><td class="type">int</td><td class="name">user_id</td><td class="key">FK,Null</td></tr>
+            <tr><td class="type">int</td><td class="name">flight_id</td><td class="key">FK</td></tr>
+            <tr><td class="type">date</td><td class="name">travel_date</td><td class="key"></td></tr>
+            <tr><td class="type">string</td><td class="name">tier</td><td class="key"></td></tr>
+            <tr><td class="type">string</td><td class="name">status</td><td class="key"></td></tr>
+            <tr><td class="type">string</td><td class="name">contact_email</td><td class="key"></td></tr>
+            <tr><td class="type">string</td><td class="name">contact_phone</td><td class="key"></td></tr>
+            <tr><td class="type">decimal</td><td class="name">total_amount</td><td class="key"></td></tr>
+        </table>
+    </div>
+
+    <!-- ENTITY 7: PAYMENT -->
+    <div class="entity" style="top: 730px; left: 30px; width: 250px;">
+        <div class="entity-header">PAYMENT</div>
+        <table>
+            <tr><td class="type">int</td><td class="name">id</td><td class="key">PK</td></tr>
+            <tr><td class="type">int</td><td class="name">booking_id</td><td class="key">FK,UK</td></tr>
+            <tr><td class="type">string</td><td class="name">transaction_id</td><td class="key">UK</td></tr>
+            <tr><td class="type">string</td><td class="name">payment_method</td><td class="key"></td></tr>
+            <tr><td class="type">decimal</td><td class="name">amount</td><td class="key"></td></tr>
+            <tr><td class="type">string</td><td class="name">payment_status</td><td class="key"></td></tr>
+            <tr><td class="type">string</td><td class="name">card_last4</td><td class="key"></td></tr>
+        </table>
+    </div>
+
+    <!-- ENTITY 8: PASSENGER -->
+    <div class="entity" style="top: 680px; left: 720px; width: 260px;">
+        <div class="entity-header">PASSENGER</div>
+        <table>
+            <tr><td class="type">int</td><td class="name">id</td><td class="key">PK</td></tr>
+            <tr><td class="type">string</td><td class="name">first_name</td><td class="key"></td></tr>
+            <tr><td class="type">string</td><td class="name">last_name</td><td class="key"></td></tr>
+            <tr><td class="type">string</td><td class="name">passport_number</td><td class="key">UK</td></tr>
+            <tr><td class="type">string</td><td class="name">gender</td><td class="key"></td></tr>
+            <tr><td class="type">string</td><td class="name">nationality</td><td class="key"></td></tr>
+            <tr><td class="type">string</td><td class="name">email</td><td class="key"></td></tr>
+            <tr><td class="type">string</td><td class="name">phone</td><td class="key"></td></tr>
+        </table>
+    </div>
+
+    <!-- ENTITY 9: BOOKING_PASSENGER (Junction) -->
+    <div class="entity" style="top: 1030px; left: 380px; width: 280px;">
+        <div class="entity-header">BOOKING_PASSENGER (Junction)</div>
+        <table>
+            <tr><td class="type">int</td><td class="name">id</td><td class="key">PK</td></tr>
+            <tr><td class="type">int</td><td class="name">booking_id</td><td class="key">FK</td></tr>
+            <tr><td class="type">int</td><td class="name">passenger_id</td><td class="key">FK</td></tr>
+            <tr><td class="type">string</td><td class="name">seat_number</td><td class="key"></td></tr>
+            <tr><td class="type">string</td><td class="name">seat_type</td><td class="key"></td></tr>
+            <tr><td class="type">int</td><td class="name">baggage_kg</td><td class="key"></td></tr>
+            <tr><td class="type">string</td><td class="name">meal_preference</td><td class="key"></td></tr>
+            <tr><td class="type">datetime</td><td class="name">assigned_at</td><td class="key"></td></tr>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>

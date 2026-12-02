@@ -1,0 +1,87 @@
+{% extends "flights/base.html" %}
+
+{% block title %}{{ title }} | SkyWings Staff{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+    <div class="flex items-center space-x-2 text-xs font-bold text-brand-600 uppercase tracking-wider">
+        <a href="{% url 'admin_flight_list' %}" class="hover:underline">&larr; Back to Flight List</a>
+        <span>•</span>
+        <span>Flight Operations Form</span>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm space-y-6">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 dark:text-white">{{ title }}</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Ensure positive prices, valid durations, and distinct origin-destination pairs (CHECK Constraints)</p>
+        </div>
+
+        <form method="post" action="" class="space-y-6">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Airline Partner *</label>
+                    {{ form.airline }}
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Flight Number *</label>
+                    {{ form.flight_number }}
+                    {% if form.flight_number.errors %}<p class="text-xs text-rose-500 mt-1">{{ form.flight_number.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Origin Airport *</label>
+                    {{ form.origin }}
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Destination Airport *</label>
+                    {{ form.destination }}
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Departure Time *</label>
+                    {{ form.departure_time }}
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Arrival Time *</label>
+                    {{ form.arrival_time }}
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Duration (Minutes) *</label>
+                    {{ form.duration_minutes }}
+                    {% if form.duration_minutes.errors %}<p class="text-xs text-rose-500 mt-1">{{ form.duration_minutes.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Base Price (₹ INR) *</label>
+                    {{ form.base_price }}
+                    {% if form.base_price.errors %}<p class="text-xs text-rose-500 mt-1">{{ form.base_price.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Total Passenger Capacity *</label>
+                    {{ form.total_seats }}
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">Aircraft Model</label>
+                    {{ form.aircraft_type }}
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end space-x-3">
+                <a href="{% url 'admin_flight_list' %}" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-md transition">
+                    Save Flight Record
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

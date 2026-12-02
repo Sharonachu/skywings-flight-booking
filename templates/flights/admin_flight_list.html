@@ -1,0 +1,81 @@
+{% extends "flights/base.html" %}
+
+{% block title %}Flight Schedule Management (CRUD) | SkyWings Staff{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center space-x-2 text-xs font-bold text-brand-600 mb-1 uppercase tracking-wider">
+                <a href="{% url 'admin_dashboard' %}" class="hover:underline">&larr; Admin Dashboard</a>
+                <span>•</span>
+                <span>Flight Fleet Operations</span>
+            </div>
+            <h1 class="text-3xl font-black text-slate-900 dark:text-white">Scheduled Flights Master (CRUD)</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Staff-restricted interface to create, read, update, and delete flight records</p>
+        </div>
+
+        <a href="{% url 'admin_flight_create' %}" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-md transition flex items-center space-x-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            <span>+ Add New Scheduled Flight</span>
+        </a>
+    </div>
+
+    <!-- Flight Table -->
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 dark:bg-slate-800 text-slate-500 uppercase font-bold border-b border-slate-200 dark:border-slate-800">
+                    <tr>
+                        <th class="p-3.5">Flight No</th>
+                        <th class="p-3.5">Airline</th>
+                        <th class="p-3.5">Origin</th>
+                        <th class="p-3.5">Destination</th>
+                        <th class="p-3.5">Departure</th>
+                        <th class="p-3.5">Arrival</th>
+                        <th class="p-3.5">Duration</th>
+                        <th class="p-3.5">Base Fare</th>
+                        <th class="p-3.5">Seats</th>
+                        <th class="p-3.5 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    {% for flight in flights %}
+                        <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition">
+                            <td class="p-3.5 font-mono font-bold text-brand-600 dark:text-brand-400">{{ flight.flight_number }}</td>
+                            <td class="p-3.5 font-semibold text-slate-900 dark:text-white">{{ flight.airline.name }}</td>
+                            <td class="p-3.5">
+                                <span class="font-bold">{{ flight.origin.code }}</span>
+                                <span class="text-slate-400 block text-[11px]">{{ flight.origin.city }}</span>
+                            </td>
+                            <td class="p-3.5">
+                                <span class="font-bold">{{ flight.destination.code }}</span>
+                                <span class="text-slate-400 block text-[11px]">{{ flight.destination.city }}</span>
+                            </td>
+                            <td class="p-3.5 font-semibold">{{ flight.departure_time|time:"H:i" }}</td>
+                            <td class="p-3.5 font-semibold">{{ flight.arrival_time|time:"H:i" }}</td>
+                            <td class="p-3.5">{{ flight.duration_minutes }}m</td>
+                            <td class="p-3.5 font-black text-slate-900 dark:text-white">₹{{ flight.base_price }}</td>
+                            <td class="p-3.5">{{ flight.total_seats }}</td>
+                            <td class="p-3.5 text-right space-x-2">
+                                <a href="{% url 'admin_flight_edit' flight.id %}" class="px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 font-bold text-[11px] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                                    Edit
+                                </a>
+                                <a href="{% url 'admin_flight_delete' flight.id %}" class="px-2.5 py-1 rounded-lg border border-rose-300 dark:border-rose-900 font-bold text-[11px] text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+                                    Delete
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="10" class="p-8 text-center text-slate-400">No scheduled flights registered in database.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

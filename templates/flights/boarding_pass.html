@@ -1,0 +1,141 @@
+{% extends "flights/base.html" %}
+
+{% block title %}Boarding Pass - {{ booking.pnr }} | SkyWings{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+
+    <div class="flex items-center justify-between no-print">
+        <a href="{% url 'manage_booking' %}?pnr={{ booking.pnr }}" class="text-xs font-bold text-brand-600 hover:underline">
+            &larr; Back to Booking Details
+        </a>
+        <button onclick="window.print()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-black dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-bold shadow transition flex items-center space-x-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            <span>Print Boarding Pass</span>
+        </button>
+    </div>
+
+    {% for bp in booking_passengers %}
+        <!-- Boarding Pass Card (Aviation Style) -->
+        <div class="bg-white dark:bg-slate-900 print:bg-white border border-slate-300 dark:border-slate-800 print:border-slate-900 rounded-3xl overflow-hidden shadow-xl print:shadow-none flex flex-col md:flex-row print:flex-row">
+            
+            <!-- Main Stub Left (70%) -->
+            <div class="p-8 flex-grow space-y-6 md:border-r md:border-dashed print:border-r print:border-dashed border-slate-300 dark:border-slate-800 print:border-slate-400">
+                
+                <!-- Airline & Boarding Header -->
+                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white font-black text-sm">
+                            SW
+                        </div>
+                        <div>
+                            <h2 class="text-base font-black text-slate-900 dark:text-white print:text-slate-900">{{ booking.flight.airline.name }}</h2>
+                            <p class="text-[11px] font-semibold text-slate-400 print:text-slate-600">Boarding Pass &bull; Flight {{ booking.flight.flight_number }}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[10px] uppercase font-bold text-slate-400 print:text-slate-600 block">Class</span>
+                        <span class="text-xs font-black uppercase text-brand-600 dark:text-brand-400">{{ booking.fare_tier }}</span>
+                    </div>
+                </div>
+
+                <!-- Passenger Name & Route -->
+                <div class="grid grid-cols-2 gap-6 text-xs">
+                    <div>
+                        <span class="text-slate-400 print:text-slate-600 uppercase font-semibold block">Passenger Name</span>
+                        <span class="text-base font-black text-slate-900 dark:text-white print:text-slate-900 block mt-0.5">{{ bp.passenger.first_name }} {{ bp.passenger.last_name }}</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 print:text-slate-600 uppercase font-semibold block">PNR Reference</span>
+                        <span class="text-base font-mono font-black text-brand-600 dark:text-brand-400 block mt-0.5">{{ booking.pnr }}</span>
+                    </div>
+                </div>
+
+                <!-- Flight Route & Timings -->
+                <div class="bg-slate-50 dark:bg-slate-800/60 print:bg-slate-100 rounded-2xl p-4 flex items-center justify-between text-xs">
+                    <div>
+                        <span class="text-2xl font-black text-slate-900 dark:text-white print:text-slate-900 block">{{ booking.flight.origin.code }}</span>
+                        <span class="text-slate-500 print:text-slate-700 font-semibold">{{ booking.flight.origin.city }}</span>
+                        <span class="block text-slate-400 print:text-slate-600 mt-1">{{ booking.flight.departure_time|time:"H:i" }}</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <span class="text-[10px] text-slate-400 print:text-slate-600">{{ booking.flight.duration_minutes }}m</span>
+                        <svg class="w-5 h-5 text-brand-600 rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                        <span class="text-[10px] font-bold text-emerald-600">Non-Stop</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-2xl font-black text-slate-900 dark:text-white print:text-slate-900 block">{{ booking.flight.destination.code }}</span>
+                        <span class="text-slate-500 print:text-slate-700 font-semibold">{{ booking.flight.destination.city }}</span>
+                        <span class="block text-slate-400 print:text-slate-600 mt-1">{{ booking.flight.arrival_time|time:"H:i" }}</span>
+                    </div>
+                </div>
+
+                <!-- Gate, Seat, Boarding Time -->
+                <div class="grid grid-cols-4 gap-4 text-xs pt-2">
+                    <div>
+                        <span class="text-slate-400 print:text-slate-600 uppercase font-bold block text-[10px]">Gate</span>
+                        <span class="text-base font-black text-slate-900 dark:text-white print:text-slate-900">G-04</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 print:text-slate-600 uppercase font-bold block text-[10px]">Seat</span>
+                        <span class="text-base font-black text-brand-600 dark:text-brand-400">{{ bp.seat_number }}</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 print:text-slate-600 uppercase font-bold block text-[10px]">Boarding Time</span>
+                        <span class="text-base font-black text-amber-600 dark:text-amber-400">45m Before</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 print:text-slate-600 uppercase font-bold block text-[10px]">Date</span>
+                        <span class="text-sm font-bold text-slate-900 dark:text-white print:text-slate-900">{{ booking.travel_date }}</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Stub Right (30% Tear-off) -->
+            <div class="p-8 md:w-72 print:w-64 bg-slate-50 dark:bg-slate-800/40 print:bg-slate-100 flex flex-col justify-between space-y-6">
+                <div class="space-y-3">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 print:text-slate-600 block">Boarding Pass Stub</span>
+                    <h3 class="text-sm font-black text-slate-900 dark:text-white print:text-slate-900">{{ bp.passenger.first_name }} {{ bp.passenger.last_name }}</h3>
+                    <div class="text-xs space-y-1">
+                        <p class="text-slate-500 print:text-slate-700">Flight: <strong class="text-slate-900 dark:text-white print:text-slate-900">{{ booking.flight.flight_number }}</strong></p>
+                        <p class="text-slate-500 print:text-slate-700">Seat: <strong class="text-brand-600 font-mono">{{ bp.seat_number }}</strong></p>
+                        <p class="text-slate-500 print:text-slate-700">Route: <strong>{{ booking.flight.origin.code }} &rarr; {{ booking.flight.destination.code }}</strong></p>
+                        <p class="text-slate-500 print:text-slate-700">PNR: <strong class="font-mono">{{ booking.pnr }}</strong></p>
+                    </div>
+                </div>
+
+                <!-- Barcode Simulation Graphic -->
+                <div class="pt-4 border-t border-slate-200 dark:border-slate-700 print:border-slate-300 space-y-2">
+                    <div class="h-12 w-full flex items-center justify-between space-x-1 opacity-80 print:opacity-100">
+                        <div class="w-1 h-full bg-slate-900 dark:bg-slate-100 print:bg-black"></div>
+                        <div class="w-2 h-full bg-slate-900 dark:bg-slate-100 print:bg-black"></div>
+                        <div class="w-0.5 h-full bg-slate-900 dark:bg-slate-100 print:bg-black"></div>
+                        <div class="w-1.5 h-full bg-slate-900 dark:bg-slate-100 print:bg-black"></div>
+                        <div class="w-1 h-full bg-slate-900 dark:bg-slate-100 print:bg-black"></div>
+                        <div class="w-0.5 h-full bg-slate-900 dark:bg-slate-100 print:bg-black"></div>
+                        <div class="w-2 h-full bg-slate-900 dark:bg-slate-100 print:bg-black"></div>
+                        <div class="w-1 h-full bg-slate-900 dark:bg-slate-100 print:bg-black"></div>
+                        <div class="w-2.5 h-full bg-slate-900 dark:bg-slate-100 print:bg-black"></div>
+                        <div class="w-0.5 h-full bg-slate-900 dark:bg-slate-100 print:bg-black"></div>
+                        <div class="w-1.5 h-full bg-slate-900 dark:bg-slate-100 print:bg-black"></div>
+                        <div class="w-1 h-full bg-slate-900 dark:bg-slate-100 print:bg-black"></div>
+                        <div class="w-2 h-full bg-slate-900 dark:bg-slate-100 print:bg-black"></div>
+                    </div>
+                    <span class="block text-center text-[10px] font-mono tracking-widest text-slate-400 print:text-slate-700">SKYWINGS-ELECTRONIC-BP</span>
+                </div>
+
+            </div>
+
+        </div>
+    {% empty %}
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 text-center space-y-3">
+            <h2 class="text-lg font-black text-slate-900 dark:text-white">No Passenger Boarding Stubs Found</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+                Booking <strong class="font-mono">{{ booking.pnr }}</strong> ({{ booking.flight.flight_number }}: {{ booking.flight.origin.code }} &rarr; {{ booking.flight.destination.code }} on {{ booking.travel_date }}) has no assigned passenger records yet.
+            </p>
+        </div>
+    {% endfor %}
+
+</div>
+{% endblock %}

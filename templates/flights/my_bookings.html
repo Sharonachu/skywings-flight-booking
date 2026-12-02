@@ -1,0 +1,76 @@
+{% extends "flights/base.html" %}
+
+{% block title %}My Trips & Reservations | SkyWings{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900 dark:text-white">My Trips & Bookings</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Customer account reservations associated with <strong class="text-slate-700 dark:text-slate-300">{{ user.username }}</strong>
+            </p>
+        </div>
+        <a href="{% url 'home' %}" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow transition text-center">
+            + Book New Flight
+        </a>
+    </div>
+
+    {% if bookings %}
+        <div class="space-y-4">
+            {% for booking in bookings %}
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm hover:shadow-md transition flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    
+                    <div class="space-y-1">
+                        <div class="flex items-center space-x-3">
+                            <span class="font-mono text-base font-black text-brand-600 dark:text-brand-400">{{ booking.pnr }}</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider {% if booking.booking_status == 'CONFIRMED' %}bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300{% elif booking.booking_status == 'CHECKED_IN' %}bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300{% else %}bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300{% endif %}">
+                                {{ booking.booking_status }}
+                            </span>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900 dark:text-white">
+                            {{ booking.flight.origin.city }} ({{ booking.flight.origin.code }}) &rarr; {{ booking.flight.destination.city }} ({{ booking.flight.destination.code }})
+                        </h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">
+                            {{ booking.flight.airline.name }} &bull; Flight {{ booking.flight.flight_number }} &bull; Date: {{ booking.travel_date }}
+                        </p>
+                    </div>
+
+                    <div class="flex items-center space-x-6 text-xs">
+                        <div>
+                            <span class="text-slate-400 uppercase block font-semibold">Tier</span>
+                            <span class="font-bold text-slate-800 dark:text-slate-200">{{ booking.fare_tier }}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 uppercase block font-semibold">Total Paid</span>
+                            <span class="font-black text-base text-slate-900 dark:text-white">₹{{ booking.total_price }}</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center space-x-3">
+                        <a href="{% url 'booking_confirmation' booking.pnr %}" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                            E-Ticket
+                        </a>
+                        <a href="{% url 'boarding_pass' booking.pnr %}" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition">
+                            Boarding Pass
+                        </a>
+                    </div>
+
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-12 text-center space-y-4">
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">No Flight Bookings Found</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+                You haven't booked any flights under this account yet. Search our current routes and take off with SkyWings!
+            </p>
+            <a href="{% url 'home' %}" class="inline-block px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs transition">
+                Search Flights Now
+            </a>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

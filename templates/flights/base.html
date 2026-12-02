@@ -1,0 +1,347 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SkyWings Airlines | Premier Flight Booking{% endblock %}</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Smooth theme transition */
+        *, *::before, *::after {
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            html, body {
+                background: white !important;
+                color: #0f172a !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+        /* Plane takeoff animation */
+        @keyframes flyAcross {
+            0% {
+                transform: translate(-120%, 80px) rotate(15deg) scale(0.6);
+                opacity: 0;
+            }
+            30% {
+                opacity: 1;
+            }
+            70% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(120vw, -120px) rotate(-10deg) scale(1.1);
+                opacity: 0;
+            }
+        }
+        .plane-anim {
+            animation: flyAcross 2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Plane Takeoff Animation Overlay (Plays once on landing or click) -->
+    <div id="intro-flight-banner" class="fixed inset-0 pointer-events-none z-50 overflow-hidden hidden">
+        <div id="plane-sprite" class="absolute top-1/2 left-0 flex items-center space-x-4 bg-brand-600/90 text-white px-6 py-3 rounded-full shadow-2xl backdrop-blur-md">
+            <svg class="w-8 h-8 rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+            </svg>
+            <span class="font-bold tracking-wide text-sm md:text-base">SkyWings • Elevate Your Journey Everywhere</span>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Logo & Brand -->
+                <div class="flex items-center space-x-3">
+                    <a href="{% url 'home' %}" class="flex items-center space-x-3 group">
+                        <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-brand-700 via-brand-600 to-indigo-600 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+                            <svg class="w-6 h-6 rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="text-2xl font-black tracking-tight text-slate-900 dark:text-white flex items-center gap-1">
+                                SkyWings
+                                <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300">Aero</span>
+                            </span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Spacious Navigation Links -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="{% url 'home' %}" class="text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 py-1 transition-colors">Book Flights</a>
+                    <a href="{% url 'manage_booking' %}" class="text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 py-1 transition-colors">Manage Booking & Check-in</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'my_bookings' %}" class="text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 py-1 transition-colors">My Trips</a>
+                        <a href="{% url 'profile' %}" class="text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 py-1 transition-colors">Profile</a>
+                    {% endif %}
+                    {% if user.is_authenticated and user.is_staff %}
+                        <a href="{% url 'admin_dashboard' %}" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-sm font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/30 hover:bg-amber-500/20 transition-all">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                            </svg>
+                            <span>Staff Admin Portal</span>
+                        </a>
+                    {% endif %}
+                </nav>
+
+                <!-- Actions: Theme Toggle & User Auth -->
+                <div class="flex items-center space-x-4">
+                    <!-- Flight animation trigger button -->
+                    <button id="trigger-flyover" title="Play Flight Animation" class="p-2 rounded-xl text-slate-500 hover:text-brand-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        <svg class="w-5 h-5 rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                        </svg>
+                    </button>
+
+                    <!-- Dark/Light Theme Switcher -->
+                    <button id="theme-toggle" type="button" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition focus:outline-none">
+                        <!-- Sun Icon (shown in dark mode) -->
+                        <svg id="theme-icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                        <!-- Moon Icon (shown in light mode) -->
+                        <svg id="theme-icon-moon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                    </button>
+
+                    <!-- Auth status -->
+                    {% if user.is_authenticated %}
+                        <div class="relative flex items-center space-x-3 pl-3 border-l border-slate-200 dark:border-slate-800">
+                            <a href="{% url 'profile' %}" title="Manage Profile & Avatar" class="flex items-center space-x-2.5 group">
+                                {% if user.profile and user.profile.profile_image %}
+                                    <img src="{{ user.profile.profile_image.url }}" alt="{{ user.username }}"
+                                         class="w-9 h-9 rounded-full object-cover border-2 border-brand-500/40 group-hover:border-brand-500 shadow-sm transition">
+                                {% else %}
+                                    <div class="w-9 h-9 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs font-black border-2 border-brand-500/40 group-hover:border-brand-500 shadow-sm transition">
+                                        {{ user.username|slice:":2"|upper }}
+                                    </div>
+                                {% endif %}
+                                <div class="text-right">
+                                    <span class="block text-xs font-bold text-slate-900 dark:text-white group-hover:text-brand-600 dark:group-hover:text-brand-400 transition">{{ user.username }}</span>
+                                    <span class="block text-[10px] font-semibold {% if user.is_staff %}text-amber-600 dark:text-amber-400{% else %}text-brand-600 dark:text-brand-400{% endif %}">
+                                        {% if user.is_staff %}Staff Admin{% else %}Customer{% endif %}
+                                    </span>
+                                </div>
+                            </a>
+                            <form action="{% url 'logout' %}" method="post" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition">
+                                    Sign Out
+                                </button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <div class="flex items-center space-x-3">
+                            <a href="{% url 'login' %}" class="px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:text-brand-600 transition">Sign In</a>
+                            <a href="{% url 'signup' %}" class="px-4 py-2 text-sm font-semibold rounded-xl bg-brand-600 hover:bg-brand-700 text-white shadow-sm hover:shadow transition">Register</a>
+                        </div>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- Global Flash Messages Notification Center -->
+    {% if messages %}
+        <div class="max-w-5xl mx-auto px-4 mt-4 no-print w-full">
+            {% for message in messages %}
+                <div class="flex items-center justify-between p-4 mb-3 rounded-xl border shadow-sm {% if message.tags == 'error' %}bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300{% elif message.tags == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-900 dark:text-emerald-300{% elif message.tags == 'warning' %}bg-amber-50 border-amber-200 text-amber-800 dark:bg-amber-950/40 dark:border-amber-900 dark:text-amber-300{% else %}bg-blue-50 border-blue-200 text-blue-800 dark:bg-blue-950/40 dark:border-blue-900 dark:text-blue-300{% endif %}">
+                    <div class="flex items-center space-x-3">
+                        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            {% if message.tags == 'success' %}
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            {% elif message.tags == 'error' %}
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            {% else %}
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            {% endif %}
+                        </svg>
+                        <p class="text-sm font-medium">{{ message }}</p>
+                    </div>
+                    <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content Area -->
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-20 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-white">
+                            <svg class="w-5 h-5 rotate-45" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                            </svg>
+                        </div>
+                        <span class="text-xl font-bold text-slate-900 dark:text-white">SkyWings</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                        A modern, fully-normalized flight reservation and fleet management system built with Django, SQLite, and Tailwind CSS.
+                    </p>
+                    <div class="inline-flex items-center space-x-2 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+                        <span>Combined DBMS + Full Stack Project</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-4">Quick Navigation</h4>
+                    <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+                        <li><a href="{% url 'home' %}" class="hover:text-brand-600 dark:hover:text-brand-400 transition">Flight Search</a></li>
+                        <li><a href="{% url 'manage_booking' %}" class="hover:text-brand-600 dark:hover:text-brand-400 transition">Web Check-in</a></li>
+                        <li><a href="{% url 'manage_booking' %}" class="hover:text-brand-600 dark:hover:text-brand-400 transition">Manage Reservation</a></li>
+                        <li><a href="{% url 'my_bookings' %}" class="hover:text-brand-600 dark:hover:text-brand-400 transition">Customer Trip History</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-4">Roles & Administration</h4>
+                    <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-400">
+                        <li><a href="{% url 'login' %}" class="hover:text-brand-600 dark:hover:text-brand-400 transition">Customer Sign In</a></li>
+                        <li><a href="{% url 'signup' %}" class="hover:text-brand-600 dark:hover:text-brand-400 transition">Passenger Registration</a></li>
+                        <li><a href="{% url 'admin_dashboard' %}" class="hover:text-brand-600 dark:hover:text-brand-400 transition">Staff Metric Dashboard</a></li>
+                        <li><a href="{% url 'admin_flight_list' %}" class="hover:text-brand-600 dark:hover:text-brand-400 transition">Flight Fleet CRUD</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-4">Project Architecture</h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">
+                        8 Normalized Relational Tables (1NF, 2NF, 3NF), explicit M2M junction, CHECK constraints, and 12 manual SQL evaluation queries.
+                    </p>
+                    <div class="text-xs font-mono text-slate-400 dark:text-slate-500">
+                        Database: SQLite3<br>
+                        Backend: Django 6.1 / Python 3.14<br>
+                        Frontend: Tailwind + Fetch API
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-8 border-t border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                <p>&copy; 2026 SkyWings Flight Operations. Academic Submission for DBMS & Full Stack Evaluation.</p>
+                <p class="mt-2 md:mt-0 font-medium">All Currency in Indian Rupees (₹ INR)</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Core Scripts: Theme Switching & CSRF Fetch Helper -->
+    <script>
+        // CSRF Token Helper for AJAX/Fetch requests
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Dark / Light Theme Logic
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const sunIcon = document.getElementById('theme-icon-sun');
+        const moonIcon = document.getElementById('theme-icon-moon');
+
+        function applyTheme(isDark) {
+            if (isDark) {
+                document.documentElement.classList.add('dark');
+                document.documentElement.classList.remove('light');
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+                localStorage.setItem('skywings_theme', 'dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.documentElement.classList.add('light');
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+                localStorage.setItem('skywings_theme', 'light');
+            }
+        }
+
+        const savedTheme = localStorage.getItem('skywings_theme');
+        const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        applyTheme(savedTheme === 'dark' || (!savedTheme && systemPrefersDark));
+
+        themeToggleBtn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.contains('dark');
+            applyTheme(!isDark);
+        });
+
+        // Flight Takeoff Animation Logic
+        const introBanner = document.getElementById('intro-flight-banner');
+        const planeSprite = document.getElementById('plane-sprite');
+        const flyoverBtn = document.getElementById('trigger-flyover');
+
+        function playFlightAnimation() {
+            introBanner.classList.remove('hidden');
+            planeSprite.classList.remove('plane-anim');
+            void planeSprite.offsetWidth; // Trigger reflow
+            planeSprite.classList.add('plane-anim');
+            setTimeout(() => {
+                introBanner.classList.add('hidden');
+            }, 2100);
+        }
+
+        if (flyoverBtn) {
+            flyoverBtn.addEventListener('click', playFlightAnimation);
+        }
+
+        // Play automatically once per session on home page
+        if (!sessionStorage.getItem('skywings_animated')) {
+            sessionStorage.setItem('skywings_animated', 'true');
+            setTimeout(playFlightAnimation, 400);
+        }
+    </script>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

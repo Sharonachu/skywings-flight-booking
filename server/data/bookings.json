@@ -1,0 +1,194 @@
+[
+  {
+    "pnr": "SW-WQ3X5",
+    "ticketNumber": "098-7069615281",
+    "bookingDate": "2026-11-23T16:34:10.378Z",
+    "status": "CHECKED_IN",
+    "isCheckedIn": true,
+    "flight": {
+      "stops": 0,
+      "id": "fl-EK-1",
+      "arrivalTime": "20:45",
+      "price": 549,
+      "departureDate": "2026-11-26",
+      "flightNumber": "EK-201",
+      "airline": {
+        "color": "#d71921",
+        "code": "EK",
+        "name": "Emirates"
+      },
+      "aircraft": "Boeing 787-9 Dreamliner",
+      "departureTime": "08:30",
+      "from": "JFK",
+      "to": "LHR"
+    },
+    "tier": "standard",
+    "terminal": "T2",
+    "gate": "A1",
+    "boardingGroup": "Group 3",
+    "passengers": [
+      {
+        "dob": "1994-02-10",
+        "firstName": "Alex",
+        "lastName": "Mercer",
+        "gender": "Male",
+        "title": "Mr",
+        "passport": "Z1092837",
+        "seat": "12A",
+        "seatType": "standard"
+      }
+    ],
+    "contact": {
+      "email": "alex.mercer@example.com",
+      "phone": "+1 555-019-2834"
+    },
+    "selectedSeats": [
+      {
+        "price": 0,
+        "id": "12A",
+        "type": "standard"
+      }
+    ],
+    "addons": {
+      "zeroCancellation": true,
+      "travelInsurance": true,
+      "extraBaggage": 1,
+      "meals": []
+    },
+    "payment": {
+      "method": "card",
+      "cardLast4": "4242",
+      "transactionId": "TXN-IXD27HC",
+      "paidAt": "2026-11-23T16:34:10.379Z"
+    },
+    "priceBreakdown": {
+      "base": 549,
+      "total": 640,
+      "seats": 0,
+      "discount": 50,
+      "taxes": 65,
+      "addons": 76
+    },
+    "checkedInAt": "2026-11-23T16:34:10.400Z",
+    "boardingTime": "45 mins before departure"
+  },
+  {
+    "pnr": "SW-XUJGA",
+    "ticketNumber": "098-5653710241",
+    "bookingDate": "2026-11-23T17:44:21.265Z",
+    "status": "CONFIRMED",
+    "isCheckedIn": false,
+    "flight": {
+      "id": "fl-AI-4",
+      "flightNumber": "AI-729",
+      "airline": {
+        "code": "AI",
+        "name": "Air India",
+        "color": "#ea1b28",
+        "bg": "bg-red-700",
+        "rating": 4.3
+      },
+      "aircraft": "Airbus A350-900 Ultra",
+      "from": "DEL",
+      "to": "BOM",
+      "departureDate": "2026-11-25",
+      "departureTime": "14:35",
+      "arrivalTime": "01:56",
+      "durationMinutes": 681,
+      "stops": 1,
+      "layoverCity": "FRA",
+      "layoverMinutes": 141,
+      "nextDay": 1,
+      "price": 661,
+      "currency": "USD",
+      "co2Reduction": -7,
+      "seatsRemaining": 6,
+      "fareTiers": {
+        "saver": {
+          "name": "Saver",
+          "price": 661,
+          "baggage": "Personal item + Carry-on (7kg)",
+          "seatSelection": "Standard seat auto-assigned",
+          "cancellation": "Non-refundable (fee applies for changes)",
+          "changeable": false
+        },
+        "standard": {
+          "name": "Standard Flex",
+          "price": 706,
+          "baggage": "Carry-on (7kg) + 1 Checked Bag (23kg)",
+          "seatSelection": "Free standard seat selection",
+          "cancellation": "Free date change up to 24h before",
+          "changeable": true
+        },
+        "flex": {
+          "name": "Premium Flex",
+          "price": 776,
+          "baggage": "Carry-on + 2 Checked Bags (32kg each)",
+          "seatSelection": "Free premium or extra-legroom seat selection",
+          "cancellation": "100% Refundable + Priority check-in & boarding",
+          "changeable": true
+        }
+      },
+      "amenities": [
+        "Free Wi-Fi (texting)",
+        "In-seat USB & power outlet",
+        "4K on-demand entertainment screen",
+        "Complimentary meals & drinks"
+      ]
+    },
+    "tier": "standard",
+    "terminal": "T3",
+    "gate": "A7",
+    "boardingGroup": "Group 3",
+    "passengers": [
+      {
+        "title": "Mr",
+        "firstName": "Sharon",
+        "lastName": "SG",
+        "dob": "",
+        "gender": "Male",
+        "passport": "A878879887",
+        "nationality": "United States",
+        "seat": "3D",
+        "seatType": "business"
+      }
+    ],
+    "contact": {
+      "email": "sharon.shajiee@msds.christuniversity.in",
+      "phone": "7034921949"
+    },
+    "selectedSeats": [
+      {
+        "id": "3D",
+        "row": 3,
+        "col": "D",
+        "type": "business",
+        "price": 65,
+        "isOccupied": false,
+        "isExitRow": false,
+        "isWindow": false,
+        "isAisle": true
+      }
+    ],
+    "addons": {
+      "zeroCancellation": true,
+      "travelInsurance": false,
+      "extraBaggage": 0,
+      "meals": []
+    },
+    "payment": {
+      "method": "card",
+      "cardLast4": "4242",
+      "transactionId": "TXN-8Z7031Y",
+      "paidAt": "2026-11-23T17:44:21.266Z"
+    },
+    "priceBreakdown": {
+      "base": 706,
+      "taxes": 85,
+      "seats": 65,
+      "addons": 19,
+      "discount": 0,
+      "total": 875
+    }
+  }
+]
